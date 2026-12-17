@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Germany's water extremes: multi-year drought from ERA5-Land and GRACE"
+version: 0.1.0
+date-released: 2026-12-17
+authors:
+  - family-names: Kavalakuntla
+    given-names: Venkata Anuhya
+    orcid: "https://orcid.org/0009-0007-1109-9041"
+abstract: >-
+  An exploratory, reproducible analysis of soil-moisture drought in Germany,
+  1950-2024, using ERA5-Land root-zone soil moisture and GRACE/GRACE-FO total
+  water storage: drought months and maps, an event catalogue, a comparison with
+  GRACE including storage below 1 m, and a regression-based split of drought
+  deficits into missing rain and extra evaporation.
+keywords:
+  - drought
+  - multi-year drought
+  - soil moisture
+  - ERA5-Land
+  - GRACE
+  - Germany
+  - climate extremes
+license: MIT
+repository-code: "https://github.com/venkata-anuhya-k/germany-water-extremes"

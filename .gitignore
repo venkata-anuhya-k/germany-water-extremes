@@ -1,0 +1,16 @@
+# Private working files
+notes/
+*.docx
+*.pdf
+_test_*
+
+# Superseded export script
+scripts/00_gee_export.js
+
+# Python and editors
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
+Thumbs.db
