@@ -1,15 +1,21 @@
-# Germany's water extremes: multi-year drought from ERA5-Land and GRACE
+# Germany's water extremes: multi-year drought from ERA5-Land, GRACE and CMIP6
 
-An exploratory analysis of soil-moisture drought in Germany, 1950–2024, built on open data
-(ERA5-Land reanalysis and GRACE/GRACE-FO satellite gravimetry, both via Google Earth Engine).
+An exploratory analysis of soil-moisture drought in Germany built on open data: ERA5-Land
+reanalysis and GRACE/GRACE-FO satellite gravimetry (via Google Earth Engine) for 1950–2024, and
+CMIP6 climate-model simulations (via the public Pangeo archive) for 1950–2100.
 
-**Status: v0.1 — Module A (drought) complete.** Planned next: Module B (soil moisture before the
-2016 and 2021 floods) and Module C (GNSS ground motion as a water-storage signal).
+**Status:**
+- **Module A — observed drought, 1950–2024 (ERA5-Land, GRACE):** complete (v0.1.0).
+- **Module B — drought in CMIP6 climate models:** model evaluation, large-ensemble rarity and drivers done; a short heavy-rainfall check (Ahr, July 2021) is planned.
+- **Module C — GNSS ground motion as a water-storage signal:** planned.
+- **Module D — prediction under a changing climate (machine learning):** planned.
+
+The results reproduce and extend known findings (see *Related work*); they are not new published science.
 
 This is a preliminary, independent analysis, not peer-reviewed. Methods are deliberately simple
 and every limitation is stated next to the result it affects.
 
-## Key results
+## Module A — key results
 
 | | Result | Figure |
 |---|---|---|
@@ -34,6 +40,25 @@ and every limitation is stated next to the result it affects.
 ### A5 — Missing rain vs extra evaporation
 ![Drought drivers](figures/A5_drought_drivers.png)
 
+## Module B — key results
+
+| | Result | Figure |
+|---|---|---|
+| 6 | Six CMIP6 models reproduce the seasonal cycle of German soil moisture, but their driest month is September (ERA5-Land: August) and they keep anomalies longer (lag-1 autocorrelation 0.80–0.93 vs 0.70). | B1 |
+| 7 | ERA5-Land's longest drought (15 months, 1950–2014) lies inside the spread of 29 CanESM5 runs of the same climate (10–37 months): the observed record is one draw of natural variability. | B1 |
+| 8 | In the 29-member CanESM5 ensemble, a drought at least as severe as 2018–19 occurs about once in 166 years in 1951–1990 and once in 64 years in 1995–2034 (5–95% range 46–105). | B2 |
+| 9 | By 2061–2100 (SSP3-7.0, thresholds fixed at 1950–2014) four of six models spend 60–80% of months in drought; CanESM5 39%; IPSL-CM6A-LR barely changes. | B2 |
+| 10 | Warming dries the soil in every model by a similar amount; whether winters still refill the soil decides the outcome. Across the six models, more extra winter rain goes with fewer winters that fail to refill (r = −0.84). | B3 |
+
+### B1 — Model evaluation against ERA5-Land, 1950–2014
+![Seasonal cycle, persistence and longest droughts in CMIP6 vs ERA5-Land](figures/B1_model_evaluation.png)
+
+### B2 — How rare is a 2018–20-like drought?
+![Return period and drought frequency in past, present and future](figures/B2_ensemble_rarity.png)
+
+### B3 — Winter refill and drivers
+![Failed winter refill, winter rain vs refill, rain vs warming](figures/B3_model_drivers.png)
+
 ## Data
 
 | Dataset | Use | Access |
@@ -41,17 +66,34 @@ and every limitation is stated next to the result it affects.
 | ERA5-Land monthly aggregates (Copernicus/ECMWF), 1950–2024 | Root-zone soil moisture (layers 1–3, thickness-weighted), precipitation, 2 m temperature, potential evaporation | Google Earth Engine `ECMWF/ERA5_LAND/MONTHLY_AGGR` |
 | GRACE/GRACE-FO JPL mascons (CRI filtered), 2002–2024 | Total water storage | Google Earth Engine `NASA/GRACE/MASS_GRIDS_V04/MASCON_CRI` |
 | Germany boundary | Area means and clipping | Google Earth Engine `USDOS/LSIB_SIMPLE/2017` |
+| CMIP6 monthly `mrso`, `pr`, `evspsbl`, `tas` (historical + SSP3-7.0), 6 models, 44 runs | Model soil moisture, rain, evaporation and temperature | Pangeo CMIP6 archive on Google Cloud (public, anonymous) |
 
-`scripts/00_gee_export_monthly.js` exports all inputs from the Earth Engine Code Editor to
-`data/raw/`. The exported files are included so the analysis runs without Earth Engine.
+`scripts/00_gee_export_monthly.js` exports the ERA5-Land and GRACE inputs from the Earth Engine
+Code Editor to `data/raw/`. `scripts/07_get_cmip6.py` reads the CMIP6 data (Germany box,
+47–55.5° N, 5.5–15.5° E, land cells only) and saves one small table per run to `data/raw/cmip6/`.
+All inputs are included, so the analysis runs without Earth Engine or cloud access.
+
+CMIP6 models used: CanESM5 (29 runs, the large ensemble), EC-Earth3, IPSL-CM6A-LR,
+MPI-ESM1-2-LR, MRI-ESM2-0, UKESM1-0-LL (3 runs each).
 
 ## Methods (short)
+
+**Module A**
+
 
 - **Anomalies:** value minus the 1991–2020 mean of the same calendar month.
 - **Drought month:** root-zone soil moisture below the 20th percentile for that calendar month (1950–2024), for the German mean and for every 0.1° grid cell.
 - **Events:** runs of drought months; gaps of one month bridged; minimum length two months; severity = sum of negative anomalies.
 - **GRACE comparison:** both series in cm of water, seasonal cycle removed over common months; "below 1 m" = GRACE anomaly minus root-zone anomaly. Missing GRACE months are not filled.
 - **Drivers:** linear regression of the soil-moisture anomaly on 4-month sums of precipitation and potential-evaporation anomalies (window chosen by best R², 0.76), split into a rain part and an evaporation part.
+
+**Module B**
+
+- **Comparable units:** models give total-column soil water (kg/m²), ERA5-Land the top 1 m (m³/m³). Every dataset is converted to monthly z-scores against its own 1950–2014 climate.
+- **Drought rules:** as in Module A, with thresholds from 1950–2014 (the period shared by models and ERA5-Land). With these thresholds the ERA5-Land benchmark event is Mar 2018 – Sep 2019 (19 months).
+- **Rarity:** events at least as severe as the benchmark are counted in 40-year windows (1951–1990, 1995–2034, 2061–2100); return period = simulated years ÷ events; 5–95% range from bootstrapping the runs.
+- **Failed winter refill:** March soil moisture below the 1950–2014 March 20th percentile.
+- **Drivers:** soil-moisture z regressed on k-month rain sums and temperature means (k = 1–12, best R², 0.61–0.73), fitted on 1950–2014; temperature stands in for evaporative demand because the models do not provide potential evaporation.
 
 ## How to run
 
@@ -63,18 +105,28 @@ python scripts/02_drought_catalogue.py
 python scripts/03_drought_maps.py
 python scripts/04_grace_vs_era5.py
 python scripts/05_drought_drivers.py
+
+# Module B (06 and 07 need internet; their outputs are included)
+python scripts/06_cmip6_check.py
+python scripts/07_get_cmip6.py
+python scripts/08_model_evaluation.py
+python scripts/09_ensemble_rarity.py
+python scripts/10_model_drivers.py
 ```
 
-Run from the repository folder, in this order (02, 04 and 05 use outputs of 01 and 02).
-Each script prints its key numbers and writes one figure to `figures/` and its tables to `data/processed/`.
+Run from the repository folder, in this order. Each analysis script prints its key numbers and
+writes one figure to `figures/` and its tables to `data/processed/`. `drought_tools.py` holds the
+shared drought rules for Module B.
 
 ## Repository structure
 
 ```
 data/raw/          Earth Engine exports (inputs)
 data/processed/    tables and GeoTIFFs written by the scripts
-figures/           A1–A5
-scripts/           00 Earth Engine export, 01–05 analysis, figstyle.py (shared figure style)
+data/raw/cmip6/    one table per CMIP6 run (Germany land mean)
+figures/           A1–A5, B1–B3
+scripts/           00 Earth Engine export, 01–05 Module A, 06–10 Module B,
+                   drought_tools.py (shared drought rules), figstyle.py (shared figure style)
 environment.yml    conda environment
 ```
 
@@ -85,6 +137,19 @@ environment.yml    conda environment
 - Event results depend on three choices (20th percentile, one-month pooling, two-month minimum); only the pooling rule has been tested so far (2018–19 stays first with two-month pooling).
 - GRACE resolution is roughly 300 km; the "below 1 m" series carries the errors of both datasets. Long-term GRACE trends depend on processing, so the 2018–2024 pattern is discussed, not the trend since 2002.
 - The driver split is statistical: rain and evaporation anomalies are correlated (r = −0.34), the model underestimates the 2018 peak, and ERA5-Land potential evaporation is too high in absolute terms (only anomalies are used).
+- Module B compares total-column model soil water with the top 1 m in ERA5-Land; part of the models' higher persistence may come from this difference.
+- Model grids are coarse (Germany is a handful of cells); five of the six models have only three runs, so their return periods are very uncertain.
+- CanESM5 warms more than most CMIP6 models (+4.2 °C over Germany from 1995–2034 to 2061–2100 in these runs).
+- With strong drying, events merge, so counting events can understate change; months in drought is the more robust measure. The cross-model link between winter rain and refill rests on six models.
+
+## Related work
+
+The main Module A results are known from published studies; this project reproduces them independently with simple, open methods:
+
+- Rakovec, O. et al. (2022): The 2018–2020 multi-year drought sets a new benchmark in Europe. *Earth's Future*, 10.
+- Boergens, E. et al. (2020): Quantifying the Central European droughts in 2018 and 2019 with GRACE Follow-On. *Geophysical Research Letters*, 47, e2020GL087285.
+- van der Wiel, K. et al. (2023): Large increases of multi-year droughts in north-western Europe in a warmer climate. *Climate Dynamics*, 60, 1781–1800.
+- Bevacqua, E. et al. (2023): Advancing research on compound weather and climate events via large ensemble model simulations. *Nature Communications*, 14, 2145.
 
 ## Citation
 

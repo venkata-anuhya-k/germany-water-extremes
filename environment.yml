@@ -10,6 +10,9 @@ dependencies:
   - scikit-learn
   - matplotlib
   - xarray
+  - cftime
+  - zarr
+  - gcsfs
   - rioxarray
   - rasterio
   - cartopy
