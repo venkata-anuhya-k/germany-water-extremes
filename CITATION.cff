@@ -1,25 +1,34 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
-title: "Germany's water extremes: multi-year drought from ERA5-Land and GRACE"
-version: 0.1.0
-date-released: 2026-12-17
+title: "Germany's water extremes: multi-year drought from ERA5-Land, GRACE and CMIP6"
+version: 0.2.0
+date-released: 2026-12-18
+doi: 10.5281/zenodo.25321770
 authors:
   - family-names: Kavalakuntla
     given-names: Venkata Anuhya
     orcid: "https://orcid.org/0009-0007-1109-9041"
 abstract: >-
-  An exploratory, reproducible analysis of soil-moisture drought in Germany,
-  1950-2024, using ERA5-Land root-zone soil moisture and GRACE/GRACE-FO total
-  water storage: drought months and maps, an event catalogue, a comparison with
-  GRACE including storage below 1 m, and a regression-based split of drought
-  deficits into missing rain and extra evaporation.
+  An exploratory, reproducible analysis of soil-moisture drought and flash-flood
+  preconditions in Germany using open data. Module A (1950-2024): drought months,
+  maps and events from ERA5-Land root-zone soil moisture, a comparison with
+  GRACE/GRACE-FO total water storage, and a rain-vs-evaporation split of drought
+  deficits. Module B1: evaluation of six CMIP6 models (44 runs, incl. the
+  29-member CanESM5 ensemble) against ERA5-Land, return periods of a 2018-2020-like
+  drought in past, present and future (SSP3-7.0), and the role of winter refill.
+  Module B2: soil moisture and rain before the 2016 Braunsbach and Simbach and the
+  2021 Ahr flash floods (ERA5-Land daily, DWD rain gauges) and a curve-number
+  runoff storyline. Not peer-reviewed.
 keywords:
   - drought
   - multi-year drought
   - soil moisture
+  - flash floods
   - ERA5-Land
   - GRACE
+  - CMIP6
+  - large ensemble
   - Germany
   - climate extremes
 license: MIT

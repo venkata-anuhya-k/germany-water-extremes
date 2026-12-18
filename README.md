@@ -1,12 +1,14 @@
 # Germany's water extremes: multi-year drought from ERA5-Land, GRACE and CMIP6
 
+[![DOI](https://zenodo.org/badge/github/1500401750.svg)](https://doi.org/10.5281/zenodo.25321770)
+
 An exploratory analysis of soil-moisture drought in Germany built on open data: ERA5-Land
 reanalysis and GRACE/GRACE-FO satellite gravimetry (via Google Earth Engine) for 1950–2024, and
 CMIP6 climate-model simulations (via the public Pangeo archive) for 1950–2100.
 
 **Status:**
 - **Module A — observed drought, 1950–2024 (ERA5-Land, GRACE):** complete (v0.1.0).
-- **Module B — drought in CMIP6 climate models:** model evaluation, large-ensemble rarity and drivers done; a short heavy-rainfall check (Ahr, July 2021) is planned.
+- **Module B — climate models and flash floods:** complete. B1: drought in CMIP6 climate models (evaluation, large-ensemble rarity, drivers). B2: soil moisture and rain before the Braunsbach and Simbach (2016) and Ahr (2021) flash floods.
 - **Module C — GNSS ground motion as a water-storage signal:** planned.
 - **Module D — prediction under a changing climate (machine learning):** planned.
 
@@ -49,6 +51,9 @@ and every limitation is stated next to the result it affects.
 | 8 | In the 29-member CanESM5 ensemble, a drought at least as severe as 2018–19 occurs about once in 166 years in 1951–1990 and once in 64 years in 1995–2034 (5–95% range 46–105). | B2 |
 | 9 | By 2061–2100 (SSP3-7.0, thresholds fixed at 1950–2014) four of six models spend 60–80% of months in drought; CanESM5 39%; IPSL-CM6A-LR barely changes. | B2 |
 | 10 | Warming dries the soil in every model by a similar amount; whether winters still refill the soil decides the outcome. Across the six models, more extra winter rain goes with fewer winters that fail to refill (r = −0.84). | B3 |
+| 11 | Before the 2021 Ahr flood the root-zone soil was the wettest of 34 years (1991–2024) for mid-July, after the wettest 30 days in the record; before Simbach 2016 it was wetter than 85% of years, before Braunsbach 2016 than 64%. | B4 |
+| 12 | ERA5-Land caught only about half of the highest gauge's rain in the two local 2016 thunderstorms (58 vs 106 mm, 47 vs 112 mm) but matched the large-scale Ahr rain (102 mm vs 96 mm gauge median). | B4 |
+| 13 | In a simple curve-number storyline the same event rain gives 3–4 times more runoff on wet than on dry soil; the classic 5-day rain rule would have rated all three soils drier than the soil-moisture record shows. | B5 |
 
 ### B1 — Model evaluation against ERA5-Land, 1950–2014
 ![Seasonal cycle, persistence and longest droughts in CMIP6 vs ERA5-Land](figures/B1_model_evaluation.png)
@@ -59,6 +64,12 @@ and every limitation is stated next to the result it affects.
 ### B3 — Winter refill and drivers
 ![Failed winter refill, winter rain vs refill, rain vs warming](figures/B3_model_drivers.png)
 
+### B4 — Soil moisture before the flash floods, and event rain grid vs gauges
+![Soil moisture before Braunsbach, Simbach and Ahr floods; event rain ERA5-Land vs DWD gauges](figures/B4_flood_antecedent_conditions.png)
+
+### B5 — Same rain, different soil: runoff storyline
+![Curve-number runoff for dry, normal and wet soil](figures/B5_runoff_storyline.png)
+
 ## Data
 
 | Dataset | Use | Access |
@@ -67,6 +78,8 @@ and every limitation is stated next to the result it affects.
 | GRACE/GRACE-FO JPL mascons (CRI filtered), 2002–2024 | Total water storage | Google Earth Engine `NASA/GRACE/MASS_GRIDS_V04/MASCON_CRI` |
 | Germany boundary | Area means and clipping | Google Earth Engine `USDOS/LSIB_SIMPLE/2017` |
 | CMIP6 monthly `mrso`, `pr`, `evspsbl`, `tas` (historical + SSP3-7.0), 6 models, 44 runs | Model soil moisture, rain, evaporation and temperature | Pangeo CMIP6 archive on Google Cloud (public, anonymous) |
+| ERA5-Land daily aggregates, 1991–2024 | Soil moisture and rain around the three flash floods | Google Earth Engine `ECMWF/ERA5_LAND/DAILY_AGGR` |
+| DWD daily precipitation, 37 rain gauges | Event rain at gauges | DWD Climate Data Center open data, `climate/daily/more_precip/historical` |
 
 `scripts/00_gee_export_monthly.js` exports the ERA5-Land and GRACE inputs from the Earth Engine
 Code Editor to `data/raw/`. `scripts/07_get_cmip6.py` reads the CMIP6 data (Germany box,
@@ -93,7 +106,9 @@ MPI-ESM1-2-LR, MRI-ESM2-0, UKESM1-0-LL (3 runs each).
 - **Drought rules:** as in Module A, with thresholds from 1950–2014 (the period shared by models and ERA5-Land). With these thresholds the ERA5-Land benchmark event is Mar 2018 – Sep 2019 (19 months).
 - **Rarity:** events at least as severe as the benchmark are counted in 40-year windows (1951–1990, 1995–2034, 2061–2100); return period = simulated years ÷ events; 5–95% range from bootstrapping the runs.
 - **Failed winter refill:** March soil moisture below the 1950–2014 March 20th percentile.
-- **Drivers:** soil-moisture z regressed on k-month rain sums and temperature means (k = 1–12, best R², 0.61–0.73), fitted on 1950–2014; temperature stands in for evaporative demand because the models do not provide potential evaporation.
+- **Drivers (B1):** soil-moisture z regressed on k-month rain sums and temperature means (k = 1–12, best R², 0.61–0.73), fitted on 1950–2014; temperature stands in for evaporative demand because the models do not provide potential evaporation.
+- **Before the floods (B2):** ERA5-Land daily root-zone soil moisture (7/21/72 cm weights) averaged over 15 km around Braunsbach and Simbach and a box over the Ahr; percentiles against the same dates in all other years 1991–2024. Event rain compared as 3-day totals (DWD and ERA5-Land days differ).
+- **Runoff storyline (B2):** SCS curve number, illustrative CN = 75 (dry 57, wet 88), rain = highest gauge; soil state from ERA5-Land soil-moisture terciles.
 
 ## How to run
 
@@ -112,6 +127,11 @@ python scripts/07_get_cmip6.py
 python scripts/08_model_evaluation.py
 python scripts/09_ensemble_rarity.py
 python scripts/10_model_drivers.py
+
+# Module B2 (00_gee_export_floods.js runs in the Earth Engine Code Editor; 11 needs internet; outputs included)
+python scripts/11_get_dwd_rain.py
+python scripts/12_flood_antecedent.py
+python scripts/13_runoff_storyline.py
 ```
 
 Run from the repository folder, in this order. Each analysis script prints its key numbers and
@@ -124,8 +144,8 @@ shared drought rules for Module B.
 data/raw/          Earth Engine exports (inputs)
 data/processed/    tables and GeoTIFFs written by the scripts
 data/raw/cmip6/    one table per CMIP6 run (Germany land mean)
-figures/           A1–A5, B1–B3
-scripts/           00 Earth Engine export, 01–05 Module A, 06–10 Module B,
+figures/           A1–A5, B1–B5
+scripts/           00 Earth Engine exports, 01–05 Module A, 06–10 Module B1, 11–13 Module B2,
                    drought_tools.py (shared drought rules), figstyle.py (shared figure style)
 environment.yml    conda environment
 ```
@@ -141,6 +161,7 @@ environment.yml    conda environment
 - Model grids are coarse (Germany is a handful of cells); five of the six models have only three runs, so their return periods are very uncertain.
 - CanESM5 warms more than most CMIP6 models (+4.2 °C over Germany from 1995–2034 to 2061–2100 in these runs).
 - With strong drying, events merge, so counting events can understate change; months in drought is the more robust measure. The cross-model link between winter rain and refill rests on six models.
+- B2 regions are simple circles and a box, not exact catchments; ERA5-Land only roughly resolves the small 2016 catchments. Gauges can miss a storm's core (radar would be better); at the Ahr only 8 of 16 gauges had complete data, so the highest value is a lower bound. The curve number is illustrative, not calibrated: B5 is a storyline, not a runoff model of the real floods.
 
 ## Related work
 
@@ -152,6 +173,8 @@ The main Module A results are known from published studies; this project reprodu
 - Bevacqua, E. et al. (2023): Advancing research on compound weather and climate events via large ensemble model simulations. *Nature Communications*, 14, 2145.
 
 ## Citation
+
+Cite all versions with the concept DOI [10.5281/zenodo.25321770](https://doi.org/10.5281/zenodo.25321770), which always points to the latest release.
 
 See `CITATION.cff`. Data: Muñoz Sabater (2019), ERA5-Land monthly averaged data, Copernicus Climate Change Service; Watkins et al. (2015) and Wiese et al. (2016), JPL GRACE mascons.
 
