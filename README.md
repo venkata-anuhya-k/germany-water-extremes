@@ -8,7 +8,7 @@ CMIP6 climate-model simulations (via the public Pangeo archive) for 1950–2100.
 
 **Status:**
 - **Module A — observed drought, 1950–2024 (ERA5-Land, GRACE):** complete (v0.1.0).
-- **Module B — climate models and flash floods:** complete. B1: drought in CMIP6 climate models (evaluation, large-ensemble rarity, drivers). B2: soil moisture and rain before the Braunsbach and Simbach (2016) and Ahr (2021) flash floods.
+- **Module B — climate models and flash floods:** complete. B1: drought in CMIP6 climate models (evaluation, large-ensemble rarity, drivers). B2: soil moisture and rain before the Braunsbach and Simbach (2016) and Ahr (2021) flash floods, including 10-minute rain against KOSTRA-DWD-2020 return levels (v0.3.0). B3: the anomaly step repeated with CDO as a cross-check (v0.3.0).
 - **Module C — GNSS ground motion as a water-storage signal:** planned.
 - **Module D — prediction under a changing climate (machine learning):** planned.
 
@@ -54,6 +54,10 @@ and every limitation is stated next to the result it affects.
 | 11 | Before the 2021 Ahr flood the root-zone soil was the wettest of 34 years (1991–2024) for mid-July, after the wettest 30 days in the record; before Simbach 2016 it was wetter than 85% of years, before Braunsbach 2016 than 64%. | B4 |
 | 12 | ERA5-Land caught only about half of the highest gauge's rain in the two local 2016 thunderstorms (58 vs 106 mm, 47 vs 112 mm) but matched the large-scale Ahr rain (102 mm vs 96 mm gauge median). | B4 |
 | 13 | In a simple curve-number storyline the same event rain gives 3–4 times more runoff on wet than on dry soil; the classic 5-day rain rule would have rated all three soils drier than the soil-moisture record shows. | B5 |
+| 14 | Braunsbach 2016 was a short convective burst: two 10-minute gauges exceeded the KOSTRA-DWD-2020 100-year level for 1 hour (47.6 and 47.2 mm) and two for 3 hours (73.5 and 71.7 mm), on soil only moderately wet (64th percentile). | B6 |
+| 15 | Simbach 2016 and the Ahr 2021 were long rains: only 1- to 13-year levels for 1 hour, but above the 100-year level over 24 hours (Simbach/Inn 140.7 mm; Ahr 101–120 mm at three gauges), on wet (85th percentile) and record-wet soil. | B6 |
+| 16 | The 10-minute gauges fill gaps in the daily record: Simbach/Inn and Rodder have no daily value for the flood day, so the highest daily gauge values in B4 and B5 are lower bounds. Two Ahr 10-minute records stop during the flood and are left out. | B6 |
+| 17 | Cross-check: German-mean soil-moisture anomalies computed with CDO (Linux, WSL) agree with the Python workflow (r = 0.9999 over 899 months; largest difference 0.07 standard deviations; both give Nov 2018 as the driest month). | – |
 
 ### B1 — Model evaluation against ERA5-Land, 1950–2014
 ![Seasonal cycle, persistence and longest droughts in CMIP6 vs ERA5-Land](figures/B1_model_evaluation.png)
@@ -70,6 +74,9 @@ and every limitation is stated next to the result it affects.
 ### B5 — Same rain, different soil: runoff storyline
 ![Curve-number runoff for dry, normal and wet soil](figures/B5_runoff_storyline.png)
 
+### B6 — How intense was the rain? 10-minute gauges against KOSTRA-DWD-2020
+![Largest rain totals from 10 minutes to 24 hours against KOSTRA 1-, 10- and 100-year levels; cumulative rain over two days](figures/B6_subhourly_rain.png)
+
 ## Data
 
 | Dataset | Use | Access |
@@ -80,6 +87,8 @@ and every limitation is stated next to the result it affects.
 | CMIP6 monthly `mrso`, `pr`, `evspsbl`, `tas` (historical + SSP3-7.0), 6 models, 44 runs | Model soil moisture, rain, evaporation and temperature | Pangeo CMIP6 archive on Google Cloud (public, anonymous) |
 | ERA5-Land daily aggregates, 1991–2024 | Soil moisture and rain around the three flash floods | Google Earth Engine `ECMWF/ERA5_LAND/DAILY_AGGR` |
 | DWD daily precipitation, 37 rain gauges | Event rain at gauges | DWD Climate Data Center open data, `climate/daily/more_precip/historical` |
+| DWD 10-minute precipitation, 24 gauges | Rain intensity from 10 minutes to 24 hours | DWD Climate Data Center open data, `climate/10_minutes/precipitation/historical` |
+| KOSTRA-DWD-2020 (5 × 5 km) | Heavy-rain return levels, 1–100 years, 10 min to 24 h | DWD Climate Data Center open data, `grids_germany/return_periods/precipitation/KOSTRA/KOSTRA_DWD_2020/tab` |
 
 `scripts/00_gee_export_monthly.js` exports the ERA5-Land and GRACE inputs from the Earth Engine
 Code Editor to `data/raw/`. `scripts/07_get_cmip6.py` reads the CMIP6 data (Germany box,
@@ -109,6 +118,8 @@ MPI-ESM1-2-LR, MRI-ESM2-0, UKESM1-0-LL (3 runs each).
 - **Drivers (B1):** soil-moisture z regressed on k-month rain sums and temperature means (k = 1–12, best R², 0.61–0.73), fitted on 1950–2014; temperature stands in for evaporative demand because the models do not provide potential evaporation.
 - **Before the floods (B2):** ERA5-Land daily root-zone soil moisture (7/21/72 cm weights) averaged over 15 km around Braunsbach and Simbach and a box over the Ahr; percentiles against the same dates in all other years 1991–2024. Event rain compared as 3-day totals (DWD and ERA5-Land days differ).
 - **Runoff storyline (B2):** SCS curve number, illustrative CN = 75 (dry 57, wet 88), rain = highest gauge; soil state from ERA5-Land soil-moisture terciles.
+- **Rain intensity (B2):** DWD 10-minute gauges (same areas as the daily gauges), day before to day after each flood; a gauge is used if it has at least 95% of the 432 values. Largest moving totals for 10 min, 1, 3, 6, 12 and 24 h; return period interpolated on a log scale between the KOSTRA-DWD-2020 levels of the nearest 5-km cell; above the 100-year level reported as ">100", not extrapolated. Times in UTC.
+- **CDO cross-check (B3):** the ERA5-Land grid written to NetCDF (script 16) and processed with CDO 2.0.4 in Ubuntu (WSL): `fldmean`, `ymonmean` over 1991–2020, `ymonsub`; compared with script 01 (script 17).
 
 ## How to run
 
@@ -132,6 +143,16 @@ python scripts/10_model_drivers.py
 python scripts/11_get_dwd_rain.py
 python scripts/12_flood_antecedent.py
 python scripts/13_runoff_storyline.py
+
+# Module B2, rain intensity (18 and 19 need internet; outputs included)
+python scripts/18_get_dwd_10min_rain.py
+python scripts/19_get_kostra.py
+python scripts/20_subhourly_rain.py
+
+# Module B3, CDO cross-check (the .sh step runs in Linux or WSL with CDO installed)
+python scripts/16_tif_to_netcdf.py
+bash scripts/16_cdo_anomalies.sh
+python scripts/17_compare_cdo_python.py
 ```
 
 Run from the repository folder, in this order. Each analysis script prints its key numbers and
@@ -144,8 +165,9 @@ shared drought rules for Module B.
 data/raw/          Earth Engine exports (inputs)
 data/processed/    tables and GeoTIFFs written by the scripts
 data/raw/cmip6/    one table per CMIP6 run (Germany land mean)
-figures/           A1–A5, B1–B5
-scripts/           00 Earth Engine exports, 01–05 Module A, 06–10 Module B1, 11–13 Module B2,
+figures/           A0, A00, A1–A5, B1–B6
+scripts/           00 Earth Engine exports, 01–05 Module A, 06–10 Module B1, 11–13 and 18–20 Module B2,
+                   16–17 Module B3 (CDO), 14–15 report figures,
                    drought_tools.py (shared drought rules), figstyle.py (shared figure style)
 environment.yml    conda environment
 ```
@@ -161,7 +183,7 @@ environment.yml    conda environment
 - Model grids are coarse (Germany is a handful of cells); five of the six models have only three runs, so their return periods are very uncertain.
 - CanESM5 warms more than most CMIP6 models (+4.2 °C over Germany from 1995–2034 to 2061–2100 in these runs).
 - With strong drying, events merge, so counting events can understate change; months in drought is the more robust measure. The cross-model link between winter rain and refill rests on six models.
-- B2 regions are simple circles and a box, not exact catchments; ERA5-Land only roughly resolves the small 2016 catchments. Gauges can miss a storm's core (radar would be better); at the Ahr only 8 of 16 gauges had complete data, so the highest value is a lower bound. The curve number is illustrative, not calibrated: B5 is a storyline, not a runoff model of the real floods.
+- B2 regions are simple circles and a box, not exact catchments; ERA5-Land only roughly resolves the small 2016 catchments. Gauges can miss a storm's core (radar would be better); at the Ahr only 8 of 12 gauges had complete data, so the highest value is a lower bound. The curve number is illustrative, not calibrated: B5 is a storyline, not a runoff model of the real floods. In B6 the nearest 10-minute gauge to Braunsbach is 9 km away and no gauge measured the storm core over the town; KOSTRA levels are for the 5-km cell around each gauge.
 
 ## Related work
 

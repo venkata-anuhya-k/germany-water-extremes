@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
 title: "Germany's water extremes: multi-year drought from ERA5-Land, GRACE and CMIP6"
-version: 0.2.0
-date-released: 2026-12-18
+version: 0.3.0
+date-released: 2026-12-23
 doi: 10.5281/zenodo.25321770
 authors:
   - family-names: Kavalakuntla
@@ -18,8 +18,10 @@ abstract: >-
   29-member CanESM5 ensemble) against ERA5-Land, return periods of a 2018-2020-like
   drought in past, present and future (SSP3-7.0), and the role of winter refill.
   Module B2: soil moisture and rain before the 2016 Braunsbach and Simbach and the
-  2021 Ahr flash floods (ERA5-Land daily, DWD rain gauges) and a curve-number
-  runoff storyline. Not peer-reviewed.
+  2021 Ahr flash floods (ERA5-Land daily, DWD rain gauges), a curve-number
+  runoff storyline, and rain intensity from DWD 10-minute gauges against
+  KOSTRA-DWD-2020 return levels (10 min to 24 h). Module B3: the soil-moisture
+  anomaly step repeated with CDO as a cross-check. Not peer-reviewed.
 keywords:
   - drought
   - multi-year drought
@@ -31,5 +33,8 @@ keywords:
   - large ensemble
   - Germany
   - climate extremes
+  - heavy precipitation
+  - KOSTRA-DWD
+  - CDO
 license: MIT
 repository-code: "https://github.com/venkata-anuhya-k/germany-water-extremes"
