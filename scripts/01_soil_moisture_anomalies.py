@@ -64,7 +64,7 @@ print(f"Lowest anomaly on record: {driest:%b %Y} ({df.loc[driest, 'sm_anom']:.3f
 # 7. Figure A2
 fs.apply()
 w = df.loc["2015-01":"2022-12"]
-fig, axes = plt.subplots(3, 1, figsize=(7.2, 6.2), sharex=True,
+fig, axes = plt.subplots(3, 1, figsize=(6.3, 5.6), sharex=True,
                          gridspec_kw={"height_ratios": [2, 1, 1]})
 
 ax = axes[0]
@@ -75,7 +75,6 @@ ax.plot(w.index, w["sm_anom"], color="black", lw=0.8, drawstyle="steps-mid")
 for d in w.index[w["drought"]]:
     ax.axvspan(d - pd.Timedelta(days=15), d + pd.Timedelta(days=15), color=fs.GREY, alpha=0.12, lw=0)
 ax.set_ylabel("Soil moisture anomaly\n(m³/m³, 0–100 cm)")
-ax.set_title(f"Root-zone soil moisture in Germany was in drought for {n_dry} of 36 months in 2018–2020", loc="left")
 fs.panel_label(ax, "a")
 
 ax = axes[1]
@@ -92,9 +91,6 @@ ax.xaxis.set_major_locator(mdates.YearLocator())
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 fs.panel_label(ax, "c")
 
-fig.text(0.01, -0.02, "Data: ERA5-Land monthly (Copernicus/ECMWF) via Google Earth Engine. Anomalies relative to 1991–2020.\n"
-         "Grey bands: drought months (root-zone soil moisture below the 20th percentile for that calendar month, 1950–2024).",
-         fontsize=7, color=fs.GREY, va="top")
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)
 print(f"Saved {OUT_FIG}")

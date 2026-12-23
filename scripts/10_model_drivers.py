@@ -32,8 +32,8 @@ PRESENT, FUTURE = (1995, 2034), (2061, 2100)
 OUT_TABLE = dt.ROOT / "data" / "processed" / "cmip6_drivers_by_model.csv"
 OUT_FIG = dt.ROOT / "figures" / "B3_model_drivers.png"
 # label offsets (points) for panel (b), so names do not sit on each other
-LABEL_POS = {"UKESM1-0-LL": (-6, -6, "right"), "EC-Earth3": (6, 3, "left"), "MRI-ESM2-0": (6, 0, "left"),
-             "MPI-ESM1-2-LR": (6, 0, "left"), "IPSL-CM6A-LR": (0, 9, "center"), "CanESM5": (0, 9, "center")}
+LABEL_POS = {"UKESM1-0-LL": (5, -8, "left"), "EC-Earth3": (6, 3, "left"), "MRI-ESM2-0": (6, 0, "left"),
+             "MPI-ESM1-2-LR": (6, 0, "left"), "IPSL-CM6A-LR": (0, -9, "center"), "CanESM5": (0, 9, "center")}
 COLOURS = {"CanESM5": "black", "EC-Earth3": fs.ORANGE, "IPSL-CM6A-LR": fs.GREEN,
            "MPI-ESM1-2-LR": fs.RED, "MRI-ESM2-0": fs.PURPLE, "UKESM1-0-LL": "#56B4E9"}
 
@@ -119,7 +119,7 @@ print(f"\nAcross the {len(per_model)} models: correlation between winter-rain ch
 
 # ---- Figure B3
 fs.apply()
-fig, axes = plt.subplots(1, 3, figsize=(8.4, 3.0), gridspec_kw={"wspace": 0.6})
+fig, axes = plt.subplots(1, 3, figsize=(6.3, 3.0), gridspec_kw={"wspace": 0.65})
 names = list(per_model.index)
 labels = list(WINDOWS)
 x = np.arange(len(labels))
@@ -129,10 +129,11 @@ for m in names:
     v = [per_model.loc[m, f"failed_refill_{l.split(chr(10))[0].lower()}_pct"] for l in labels]
     ax.plot(x, v, marker="o", ms=3, lw=1.8 if m == "CanESM5" else 1.0, color=COLOURS.get(m, fs.GREY), label=m)
 ax.axhline(20, color=fs.GREY, lw=0.5, ls=":")
-ax.set_xticks(x, labels, fontsize=6.5)
+ax.set_xticks(x, ["1951–\n1990", "1995–\n2034", "2061–\n2100"], fontsize=7.5)
 ax.set_ylabel("Winters that fail to refill (%)")
 ax.set_title("(a) Failed winter refill", loc="left")
-ax.legend(fontsize=6, loc="upper left")
+h, l = ax.get_legend_handles_labels()
+fig.legend(h, l, loc="upper center", ncol=6, bbox_to_anchor=(0.5, -0.06), fontsize=7.5, handlelength=1.5, columnspacing=1.0)
 
 ax = axes[1]
 dfail = per_model.failed_refill_future_pct - per_model.failed_refill_present_pct
@@ -140,7 +141,7 @@ for m in names:
     ax.scatter(per_model.loc[m, "winter_rain_change_pct"], dfail[m], s=28, color=COLOURS.get(m, fs.GREY), zorder=3)
     dx, dy, ha = LABEL_POS.get(m, (5, 4, "left"))
     ax.annotate(m.split("-")[0], (per_model.loc[m, "winter_rain_change_pct"], dfail[m]),
-                xytext=(dx, dy), textcoords="offset points", fontsize=6.5, ha=ha, va="center")
+                xytext=(dx, dy), textcoords="offset points", fontsize=7, ha=ha, va="center")
 ax.axhline(0, color=fs.GREY, lw=0.5)
 ax.set_xlabel("Change in winter rain (%)")
 ax.set_ylabel("Change in failed refill\n(percentage points)")
@@ -155,16 +156,12 @@ ax.bar(xi - 0.2, per_model.dz_rain, width=0.4, color=fs.BLUE, label="Rain change
 ax.bar(xi + 0.2, per_model.dz_warming, width=0.4, color=fs.RED, label="Warming")
 ax.scatter(xi, per_model.dz_actual, color="black", s=14, zorder=3, label="Actual change")
 ax.axhline(0, color="black", lw=0.6)
-ax.set_xticks(xi, [m.split("-")[0] for m in names], rotation=45, ha="right", fontsize=6.5)
+ax.set_xticks(xi, [m.split("-")[0] for m in names], rotation=45, ha="right", fontsize=7)
 ax.set_ylabel("Change in soil moisture (z)")
 ax.set_title("(c) Rain vs warming", loc="left")
-ax.legend(fontsize=6, loc="upper right")
+ax.legend(fontsize=7, loc="upper right")
 ax.set_ylim(min(per_model.dz_warming.min(), per_model.dz_actual.min()) - 0.15, max(per_model.dz_rain.max(), 0) + 0.6)
 
-fig.text(0.01, -0.14, "Data: CMIP6 historical + SSP3-7.0, German land mean; CanESM5 = mean of 29 runs, others 3 runs. Failed refill: March soil "
-         "moisture below the 1950–2014 March 20th percentile.\nWinter = Oct–Mar. (b), (c): present 1995–2034 → future 2061–2100. "
-         "(c): linear regression on rain sums and temperature means fitted 1950–2014; rain and temperature are correlated,\n"
-         "so the split is approximate. Exploratory, not peer-reviewed.", fontsize=6.3, color=fs.GREY, va="top")
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)
 print(f"\nSaved {OUT_TABLE.name} and {OUT_FIG.name}")

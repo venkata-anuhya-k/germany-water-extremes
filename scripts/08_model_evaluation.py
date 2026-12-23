@@ -78,7 +78,7 @@ print(per_model.to_string())
 
 # ---- Figure B1
 fs.apply()
-fig, axes = plt.subplots(1, 3, figsize=(8.0, 3.0), gridspec_kw={"wspace": 0.45})
+fig, axes = plt.subplots(1, 3, figsize=(6.3, 2.8), gridspec_kw={"wspace": 0.6})
 names = list(shapes)
 
 ax = axes[0]
@@ -117,12 +117,8 @@ ax.set_ylabel("Longest event (months)")
 ax.set_title("(c) Longest drought", loc="left")
 
 handles, labels = axes[1].get_legend_handles_labels()
-fig.legend(handles, labels, loc="upper center", ncol=7, bbox_to_anchor=(0.5, 0.0), fontsize=6.5,
+fig.legend(handles, labels, loc="upper center", ncol=7, bbox_to_anchor=(0.5, 0.0), fontsize=7,
            handlelength=1.5, columnspacing=1.0)
-fig.text(0.01, -0.09, "Data: ERA5-Land root-zone soil moisture (0–100 cm) and CMIP6 total-column soil moisture (mrso), "
-         "German land mean, 1950–2014.\nPersistence and events use monthly z-scores against each dataset's own "
-         "1950–2014 climate. Shading: range across CanESM5 members; dots: one run each.",
-         fontsize=7, color=fs.GREY, va="top")
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)
 print(f"\nSaved {OUT_TABLE.name} and {OUT_FIG.name}")

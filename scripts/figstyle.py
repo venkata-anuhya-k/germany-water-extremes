@@ -11,15 +11,15 @@ PERCENTILE_CMAP = "YlOrBr_r"       # sequential for percentiles (dark = driest)
 def apply():
     mpl.rcParams.update({
         "figure.dpi": 150, "savefig.dpi": 300, "savefig.bbox": "tight",
-        "font.family": "DejaVu Sans", "font.size": 9,
-        "axes.titlesize": 10, "axes.titleweight": "bold", "axes.labelsize": 9,
+        "font.family": "DejaVu Sans", "font.size": 8.5,
+        "axes.titlesize": 9, "axes.titleweight": "bold", "axes.labelsize": 8.5,
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.grid": True, "grid.alpha": 0.25, "grid.linewidth": 0.5,
-        "legend.frameon": False, "legend.fontsize": 8,
+        "legend.frameon": False, "legend.fontsize": 7.5,
         "xtick.labelsize": 8, "ytick.labelsize": 8,
     })
 
 
 def panel_label(ax, letter):
     """Journal-style (a), (b), (c) label in the top-left corner."""
-    ax.text(-0.06, 1.04, f"({letter})", transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
+    ax.text(-0.06, 1.04, f"({letter})", transform=ax.transAxes, fontweight="bold", fontsize=9, va="bottom")

@@ -75,7 +75,7 @@ print(f"Longest: {longest.start:%b %Y} - {longest.end:%b %Y} ({longest.duration_
 # 4. Figure A3: each event as a bar starting at its start date, as wide as it lasted,
 #    as tall as its severity. The five most severe are labelled.
 fs.apply()
-fig, ax = plt.subplots(figsize=(7.2, 3.4))
+fig, ax = plt.subplots(figsize=(6.3, 3.0))
 top = events.head(5)
 for r, e in events.iterrows():
     width = (e.end - e.start).days + 30
@@ -83,17 +83,14 @@ for r, e in events.iterrows():
     ax.bar(e.start, e.severity, width=width, align="edge", color=colour, alpha=0.9 if r <= 5 else 0.5, lw=0)
 for r, e in top.iterrows():
     label = f"{e.start:%Y}" if e.start.year == e.end.year else f"{e.start:%Y}–{e.end:%y}"
+    early = e.start.year == 1953                      # keep its label clear of the 1959-60 bar
     ax.annotate(f"{label}\n{e.duration_months} mo", (e.start, e.severity),
-                xytext=(0, 3), textcoords="offset points", fontsize=7, ha="left", va="bottom")
+                xytext=(6 if early else 0, 3), textcoords="offset points", fontsize=7,
+                ha="center" if early else "left", va="bottom")
 first = events.iloc[0]
-ax.set_title(f"The {first.start:%Y}–{first.end:%Y} event was Germany's most severe "
-             f"soil-moisture drought since 1950", loc="left")
 ax.set_ylabel("Severity\n(sum of deficits, m³/m³ × months)")
 ax.set_xlim(pd.Timestamp("1950-01-01"), pd.Timestamp("2025-06-01"))
 ax.set_ylim(0, events["severity"].max() * 1.25)
-fig.text(0.01, -0.02, "Data: ERA5-Land monthly root-zone soil moisture (0–100 cm), German mean. Drought month: below the 20th percentile "
-         "for that calendar month (1950–2024).\nEvents: runs of drought months, one-month gaps bridged, minimum 2 months. "
-         "Bar width = duration; red = five most severe events.", fontsize=7, color=fs.GREY, va="top")
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)
 print(f"Saved {OUT_FIG}")

@@ -98,7 +98,7 @@ print(table[["event", "event_rain_3d_era5land_mm", "event_rain_3d_gauge_median_m
 
 # ---- Figure B4
 fs.apply()
-fig, axes = plt.subplots(2, 2, figsize=(7.6, 5.6), gridspec_kw={"hspace": 0.55, "wspace": 0.35})
+fig, axes = plt.subplots(2, 2, figsize=(6.3, 5.2), gridspec_kw={"hspace": 0.55, "wspace": 0.35})
 for ax, (letter, event) in zip(axes.flat[:3], zip("abc", EVENTS)):
     this, others = curves[event]
     ax.fill_between(others.index, others.quantile(0.1, axis=1), others.quantile(0.9, axis=1),
@@ -112,23 +112,20 @@ for ax, (letter, event) in zip(axes.flat[:3], zip("abc", EVENTS)):
     ax.set_title(f"({letter}) {LABELS[event]}", loc="left")
     ax.set_xlabel("Days relative to the flood")
     ax.set_ylabel("Root-zone soil moisture\n(m³/m³)")
-axes[0, 0].legend(fontsize=6, loc="upper right")
+h, l = axes[0, 0].get_legend_handles_labels()
+fig.legend(h, l, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.02), fontsize=7.5)
 
 ax = axes[1, 1]
 x = np.arange(len(table))
 ax.bar(x - 0.27, table.event_rain_3d_era5land_mm, width=0.27, color=fs.ORANGE, label="ERA5-Land (~10 km)")
 ax.bar(x, table.event_rain_3d_gauge_median_mm, width=0.27, color=fs.BLUE, alpha=0.6, label="Gauges, median")
 ax.bar(x + 0.27, table.event_rain_3d_gauge_max_mm, width=0.27, color=fs.BLUE, label="Gauges, highest")
-ax.set_xticks(x, [LABELS[e].split(",")[0] for e in table.event], fontsize=7)
+ax.set_xticks(x, ["Braunsbach", "Simbach", "Ahr"], fontsize=7.5)
 ax.set_ylabel("Rain, 3 days around the flood (mm)")
 ax.set_title("(d) Event rain: grid vs gauges", loc="left")
 ax.set_ylim(0, np.nanmax(table[["event_rain_3d_era5land_mm", "event_rain_3d_gauge_max_mm"]].values) * 1.45)
-ax.legend(fontsize=6, loc="upper left")
+ax.legend(fontsize=7, loc="upper left")
 
-fig.text(0.01, 0.0, "Data: ERA5-Land daily (Earth Engine), regions: 15 km around Braunsbach and Simbach, box over the Ahr catchment; "
-         "DWD daily rain gauges (Climate Data Center).\nPercentiles against the same dates in 1991–2024. Small 2016 catchments are "
-         "only roughly resolved by ~10 km ERA5-Land cells. Exploratory, not peer-reviewed.",
-         fontsize=6.3, color=fs.GREY, va="top")
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)
 print(f"\nSaved {OUT_TABLE.name} and {OUT_FIG.name}")

@@ -73,7 +73,7 @@ for name, grid in [(f"drought_months_{y}", counts[y]) for y in YEARS] + [("droug
 fs.apply()
 extent = [b.left, b.right, b.bottom, b.top]
 aspect = 1 / np.cos(np.deg2rad(51))          # keeps Germany's shape right at 51 deg N
-fig, axes = plt.subplots(2, 2, figsize=(7.2, 8.0))
+fig, axes = plt.subplots(2, 2, figsize=(6.3, 7.0))
 panels = [(counts[2018], "2018", 12), (counts[2019], "2019", 12),
           (counts[2020], "2020", 12), (total, "2018–2020 together", 36)]
 for ax, (grid, label, vmax), letter in zip(axes.flat, panels, "abcd"):
@@ -82,17 +82,13 @@ for ax, (grid, label, vmax), letter in zip(axes.flat, panels, "abcd"):
                    aspect=aspect, interpolation="nearest")
     for city, (x, y) in CITIES.items():
         ax.plot(x, y, "o", ms=2.5, color="black")
-        ax.text(x + 0.12, y + 0.08, city, fontsize=6.5)
+        ax.text(x + 0.12, y + 0.08, city, fontsize=7)
     ax.set_title(f"({letter}) {label}", loc="left", fontsize=9)
     ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
     for s in ax.spines.values():
         s.set_visible(False)
     cb = fig.colorbar(im, ax=ax, shrink=0.75, pad=0.02)
     cb.set_label(f"Drought months (of {vmax})", fontsize=8)
-fig.suptitle(f"In {share_half:.0f}% of Germany the root zone was in drought for at least half of 2018–2020",
-             x=0.02, ha="left", fontweight="bold", fontsize=10)
-fig.text(0.02, 0.0, "Data: ERA5-Land monthly root-zone soil moisture (0–100 cm), 0.1° grid. Drought month: below the 20th "
-         "percentile for that\ncalendar month in that grid cell (1950–2024).", fontsize=7, color=fs.GREY, va="top")
 fig.tight_layout(rect=(0, 0.01, 1, 0.97))
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)

@@ -75,7 +75,7 @@ df.to_csv(OUT_TABLE, index_label="date")
 
 # 6. Figure A4
 fs.apply()
-fig, axes = plt.subplots(2, 1, figsize=(7.2, 5.4), sharex=True, gridspec_kw={"height_ratios": [3, 2]})
+fig, axes = plt.subplots(2, 1, figsize=(6.3, 4.8), sharex=True, gridspec_kw={"height_ratios": [3, 2]})
 gap = (pd.Timestamp("2017-07-01"), pd.Timestamp("2018-05-31"))
 
 ax = axes[0]
@@ -85,7 +85,6 @@ ax.plot(df.index, df["tws_cm_anom"], color=fs.BLUE, lw=1.2, label="GRACE total w
 ax.plot(df.index, df["rootzone_cm_anom"], color=fs.ORANGE, lw=1.2, label="ERA5-Land root-zone water (0–100 cm)")
 ax.set_ylabel("Anomaly (cm of water)")
 ax.legend(loc="lower left")
-ax.set_title("Soil water recovered in 2021, but water below 1 m stayed low until 2024", loc="left")
 ax.text(0.99, 0.95, f"r = {r:.2f} (deseasonalised, {len(ok)} months)", transform=ax.transAxes,
         ha="right", va="top", fontsize=8)
 fs.panel_label(ax, "a")
@@ -100,9 +99,6 @@ ax.plot(df.index, d, color="black", lw=0.7)
 ax.set_ylabel("Below 1 m\n(TWS − root zone, cm)")
 fs.panel_label(ax, "b")
 
-fig.text(0.01, -0.02, "Data: GRACE/GRACE-FO JPL mascons (CRI) and ERA5-Land monthly, German means, via Google Earth Engine. "
-         "Seasonal cycle removed\n(common months 2002–2024). Grey: gap between GRACE and GRACE-FO (Jul 2017 – May 2018); "
-         "missing months are left empty.", fontsize=7, color=fs.GREY, va="top")
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)
 print(f"Saved {OUT_FIG}")

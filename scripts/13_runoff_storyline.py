@@ -73,22 +73,26 @@ print(out.to_string(index=False))
 
 # ---- Figure B5
 fs.apply()
-fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.0), gridspec_kw={"wspace": 0.35})
+fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.8), gridspec_kw={"wspace": 0.35})
 colours = {"dry": fs.ORANGE, "normal": fs.GREY, "wet": fs.BLUE}
 
 ax = axes[0]
 p = np.linspace(0, max(200, t.rain_used_mm.max() * 1.1), 200)
 for amc, c in colours.items():
-    ax.plot(p, runoff(p, cn(amc)), color=c, lw=1.6, label=f"{amc} soil (CN {cn(amc):.0f})")
+    ax.plot(p, runoff(p, cn(amc)), color=c, lw=1.6, label=f"{amc} (CN {cn(amc):.0f})")
 for i, (_, r) in enumerate(t.sort_values("rain_used_mm").iterrows()):
     ax.axvline(r.rain_used_mm, color="black", lw=0.6, ls=":")
-    ax.text(r.rain_used_mm + 2, p.max() * (0.30 - 0.08 * i), LABELS[r.event], fontsize=6.3,
-            bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+    left = r.event.startswith("Braunsbach")
+    ax.text(r.rain_used_mm + (-1.5 if left else 1.5), p.max() * 0.98, LABELS[r.event], fontsize=7, rotation=90,
+            ha="right" if left else "left", va="top")
 ax.plot([0, p.max()], [0, p.max()], color=fs.GREY, lw=0.5, ls="--")
 ax.set_xlabel("Rain (mm)")
 ax.set_ylabel("Direct runoff (mm)")
 ax.set_title("(a) Runoff from the same rain", loc="left")
-ax.legend(fontsize=6.5, loc="upper left")
+for amc, c in colours.items():
+    ax.text(p.max() + 4, float(runoff(p.max(), cn(amc))), f"{amc}\n(CN {cn(amc):.0f})", color=c, fontsize=7,
+            va="center", ha="left")
+ax.set_xlim(-5, p.max() * 1.22)
 
 ax = axes[1]
 x = np.arange(len(t))
@@ -97,16 +101,12 @@ for i, (amc, c) in enumerate(colours.items()):
 for j, r in t.iterrows():
     k = ["dry", "normal", "wet"].index(r.amc_actual)
     ax.annotate("as in\nreality", (j + (k - 1) * 0.27, r[f"runoff_{r.amc_actual}_mm"]),
-                xytext=(0, 4), textcoords="offset points", ha="center", fontsize=6)
-ax.set_xticks(x, [LABELS[e] for e in t.event], fontsize=7)
+                xytext=(0, 4), textcoords="offset points", ha="center", fontsize=7)
+ax.set_xticks(x, [LABELS[e].replace(" ", "\n") for e in t.event], fontsize=7.5)
 ax.set_ylabel("Direct runoff (mm)")
 ax.set_ylim(0, t[["runoff_dry_mm", "runoff_normal_mm", "runoff_wet_mm"]].max().max() * 1.3)
 ax.set_title("(b) Event rain on dry, normal, wet soil", loc="left")
-ax.legend(fontsize=6.5, loc="upper left")
+ax.legend(fontsize=7, loc="upper left")
 
-fig.text(0.01, -0.08, f"SCS curve-number method with an illustrative CN = {CN_II} (normal soil), not calibrated for these catchments. "
-         "Rain: highest DWD gauge, 3 days around the flood.\n\"As in reality\": soil state from ERA5-Land root-zone soil moisture the day before "
-         "(percentile vs 1991–2024: < 33 dry, 33–67 normal, > 67 wet). Storyline, not a runoff model of the actual floods.",
-         fontsize=6.3, color=fs.GREY, va="top")
 fig.savefig(OUT_FIG)
 print(f"\nSaved {OUT_TABLE.name} and {OUT_FIG.name}")

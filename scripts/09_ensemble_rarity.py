@@ -86,7 +86,7 @@ print(summary[["model", "window", "runs", "sim_years", "events_as_severe", "retu
 
 # ---- 3. Figure B2
 fs.apply()
-fig, axes = plt.subplots(1, 3, figsize=(8.0, 3.0), gridspec_kw={"wspace": 0.45})
+fig, axes = plt.subplots(1, 3, figsize=(6.3, 3.0), gridspec_kw={"wspace": 0.55})
 big = pd.concat(all_events)
 big = big[big.model == LARGE]
 labels = list(WINDOWS)
@@ -96,15 +96,15 @@ colours = [fs.GREY, fs.BLUE, fs.RED]
 for (name, (y0, y1)), c in zip(WINDOWS.items(), colours):
     sev = big[(big.start.dt.year >= y0) & (big.start.dt.year <= y1)].severity
     ax.hist(sev, bins=np.linspace(0, max(big.severity.max(), bench.severity) * 1.05, 30),
-            histtype="step", color=c, lw=1.3, label=name.replace("\n", " "))
+            histtype="step", color=c, lw=1.3, label=name.split("\n")[1])
 ax.axvline(bench.severity, color="black", lw=1.2, ls="--")
 ax.set_yscale("log")
 ax.set_ylim(0.7, ax.get_ylim()[1] * 15)          # free space on top for labels
-ax.text(bench.severity, ax.get_ylim()[1] * 0.5, " 2018–20\n ERA5-Land", fontsize=6.5, va="top")
+ax.text(bench.severity, ax.get_ylim()[1] * 0.5, " 2018–19\n ERA5-Land", fontsize=7, va="top")
 ax.set_xlabel("Event severity (sum of z)")
 ax.set_ylabel("Number of events (all runs)")
-ax.set_title(f"(a) All events, {LARGE}", loc="left")
-ax.legend(fontsize=6, loc="upper right", bbox_to_anchor=(1.02, 0.78), handlelength=1.2)
+ax.set_title(f"(a) Events, {LARGE}", loc="left")
+ax.legend(fontsize=7, loc="upper right", bbox_to_anchor=(1.04, 0.80), handlelength=1.0)
 
 ax = axes[1]
 s_big = summary[summary.model == LARGE]
@@ -119,8 +119,8 @@ for i, v in enumerate(rp):
     y = (hi[i] if not np.isnan(hi[i]) else (v if not np.isnan(v) else 0)) + top_y * 0.03
     ax.text(i, y, "none" if np.isnan(v) else f"{v:.0f} yr", ha="center", va="bottom", fontsize=7, fontweight="bold")
 ax.set_ylim(0, top_y * 1.15)
-ax.set_xticks(x, labels, fontsize=6.5)
-ax.set_ylabel("Years between 2018–20-like events")
+ax.set_xticks(x, ["1951–\n1990", "1995–\n2034", "2061–\n2100"], fontsize=7.5)
+ax.set_ylabel("Years between 2018–19-like events")
 ax.set_title("(b) Return period", loc="left")
 
 ax = axes[2]
@@ -130,14 +130,11 @@ for i, m in enumerate(names):
     ax.plot(x, v, marker="o", ms=3, lw=1.8 if m == LARGE else 0.9,
             color="black" if m == LARGE else [fs.BLUE, fs.ORANGE, fs.GREEN, fs.RED, fs.PURPLE, "#56B4E9"][i % 6], label=m)
 ax.axhline(20, color=fs.GREY, lw=0.5, ls=":")
-ax.set_xticks(x, labels, fontsize=6.5)
+ax.set_xticks(x, ["1951–\n1990", "1995–\n2034", "2061–\n2100"], fontsize=7.5)
 ax.set_ylabel("Months in drought (%)")
 ax.set_title("(c) Months in drought", loc="left")
-ax.legend(fontsize=6, ncol=1, loc="upper left")
+h, l = ax.get_legend_handles_labels()
+fig.legend(h, l, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.0), fontsize=7.5, handlelength=1.5, columnspacing=1.0)
 
-fig.text(0.01, -0.12, "Data: CMIP6 historical + SSP3-7.0 total-column soil moisture, German land mean; benchmark from ERA5-Land. "
-         "Drought: below the 1950–2014 20th percentile per calendar month;\nevents pooled as in Module A. "
-         "Return period = simulated years / events at least as severe as 2018–20; error bars: 5–95% bootstrap over runs. "
-         "Exploratory, not peer-reviewed.", fontsize=6.5, color=fs.GREY, va="top")
 fig.savefig(OUT_FIG)
 print(f"\nSaved {OUT_TABLE.name}, {OUT_EVENTS.name}, {OUT_FIG.name}")

@@ -81,7 +81,7 @@ print(f"Mean evaporation share, events before 2000: {old:.0f}%; 2018-19: {e18:.0
 
 # 5. Figure A5
 fs.apply()
-fig, axes = plt.subplots(2, 1, figsize=(7.2, 6.0), gridspec_kw={"height_ratios": [1.2, 1]})
+fig, axes = plt.subplots(2, 1, figsize=(6.3, 5.4), gridspec_kw={"height_ratios": [1.2, 1]})
 
 ax = axes[0]
 w = d.loc["2015":"2022"]
@@ -91,10 +91,9 @@ ax.plot(w.index, w["rain_part"], color=fs.BLUE, lw=1.2, label="Rain part")
 ax.plot(w.index, w["evap_part"], color=fs.RED, lw=1.2, label="Evaporation part")
 ax.plot(w.index, w["modelled"], color=fs.GREY, lw=1.0, ls="--", label="Modelled (sum)")
 ax.set_ylabel("Soil moisture anomaly\n(m³/m³)")
-ax.legend(loc="upper left", ncol=4, fontsize=7.5)
-ax.set_title(f"Extra evaporation explains {e18:.0f}% of the 2018–19 deficit, "
-             f"{old:.0f}% in droughts before 2000", loc="left")
-ax.text(0.99, 0.04, f"Model: {k}-month sums of rain and PET anomalies, R² = {r2:.2f} (1950–2024)",
+ax.legend(loc="upper left", ncol=4, fontsize=7, columnspacing=1.0, handlelength=1.5)
+ax.set_ylim(-0.125, 0.09)
+ax.text(0.99, 0.03, f"Model: {k}-month sums of rain and PET anomalies, R² = {r2:.2f} (1950–2024)",
         transform=ax.transAxes, ha="right", fontsize=7.5, color=fs.GREY)
 fs.panel_label(ax, "a")
 
@@ -112,9 +111,6 @@ ax.legend(loc="upper left")
 ax.grid(axis="x", visible=False)
 fs.panel_label(ax, "b")
 
-fig.text(0.01, -0.02, "Data: ERA5-Land monthly, German means, anomalies vs 1991–2020. Events: the seven most severe in Figure A3. "
-         "Percent labels: share of the\nmodelled deficit from extra potential evaporation. Linear regression; rain and evaporation "
-         "anomalies are correlated, so the split is approximate.", fontsize=7, color=fs.GREY, va="top")
 fig.tight_layout()
 OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT_FIG)
