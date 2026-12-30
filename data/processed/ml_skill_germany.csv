@@ -1,0 +1,19 @@
+model,scheme,period,rmse,r2,bias,n
+Linear,Random 10-fold,1951-2024,0.0108,0.8074,-0.0,888
+Linear,Time split,2000-2024,0.0113,0.82233,-0.00221,300
+Linear,Time split,2018-2020,0.01226,0.85231,0.00228,36
+Linear,Rolling forward,1980-1989,0.0112,0.75978,-3e-05,120
+Linear,Rolling forward,1990-1999,0.0122,0.56565,-0.00629,120
+Linear,Rolling forward,2000-2009,0.01055,0.79972,-0.0023,120
+Linear,Rolling forward,2010-2019,0.01193,0.83318,-0.00059,120
+Linear,Rolling forward,2020-2024,0.01026,0.85662,-0.00018,60
+Linear,Time split + persistence,2000-2024,0.00997,0.8616,-0.0013,300
+Random forest,Random 10-fold,1951-2024,0.01022,0.82742,1e-05,888
+Random forest,Time split,2000-2024,0.01299,0.76527,0.00143,300
+Random forest,Time split,2018-2020,0.01909,0.64196,0.01288,36
+Random forest,Rolling forward,1980-1989,0.01173,0.73643,0.00128,120
+Random forest,Rolling forward,1990-1999,0.01056,0.67407,-0.00469,120
+Random forest,Rolling forward,2000-2009,0.01159,0.75812,1e-05,120
+Random forest,Rolling forward,2010-2019,0.01125,0.85155,0.00121,120
+Random forest,Rolling forward,2020-2024,0.01171,0.81317,0.0033,60
+Random forest,Time split + persistence,2000-2024,0.01183,0.80511,0.00128,300

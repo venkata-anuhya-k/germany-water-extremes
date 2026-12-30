@@ -1,0 +1,9 @@
+model,test,rmse,r2,bias,n
+Linear,Random split,0.01758,0.66584,0.0,466200
+Linear,Spatial blocks,0.01796,0.65155,1e-05,466200
+Linear,Time split,0.01855,0.67702,-0.00246,157500
+Linear,Space and time,0.0189,0.6648,-0.00245,157500
+Random forest,Random split,0.01284,0.82195,-2e-05,466200
+Random forest,Spatial blocks,0.01396,0.78946,8e-05,466200
+Random forest,Time split,0.0163,0.75076,0.00087,157500
+Random forest,Space and time,0.0168,0.73517,0.00089,157500
