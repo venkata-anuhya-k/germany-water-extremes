@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
 title: "Germany's water extremes: multi-year drought from ERA5-Land, GRACE and CMIP6"
-version: 0.3.0
-date-released: 2026-12-23
+version: 0.4.0
+date-released: 2026-12-30
 doi: 10.5281/zenodo.25321770
 authors:
   - family-names: Kavalakuntla
@@ -21,7 +21,11 @@ abstract: >-
   2021 Ahr flash floods (ERA5-Land daily, DWD rain gauges), a curve-number
   runoff storyline, and rain intensity from DWD 10-minute gauges against
   KOSTRA-DWD-2020 return levels (10 min to 24 h). Module B3: the soil-moisture
-  anomaly step repeated with CDO as a cross-check. Not peer-reviewed.
+  anomaly step repeated with CDO as a cross-check. Module A also maps the
+  rain-vs-evaporation split per grid cell (A6). Module D: linear regression and
+  random forest models of soil moisture tested with random, temporal, spatial
+  and space-time splits, to show how much of their skill transfers to a warmer
+  period and to unseen regions. Not peer-reviewed.
 keywords:
   - drought
   - multi-year drought
@@ -36,5 +40,10 @@ keywords:
   - heavy precipitation
   - KOSTRA-DWD
   - CDO
+  - machine learning
+  - random forest
+  - cross-validation
+  - spatial cross-validation
+  - non-stationarity
 license: MIT
 repository-code: "https://github.com/venkata-anuhya-k/germany-water-extremes"
